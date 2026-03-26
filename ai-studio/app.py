@@ -3,7 +3,6 @@ import os
 import subprocess
 import glob
 from TTS.api import TTS
-
 # -------------------------------------------------------------
 # AI Studio Core Backend Services
 # -------------------------------------------------------------
@@ -13,9 +12,7 @@ def load_tts_model():
     # Using gpu=True assuming this runs on Colab.
     # We load standard XTTS-v2
     return TTS("tts_models/multilingual/multi-dataset/xtts_v2", gpu=True)
-
 tts_model = None
-
 def generate_video(text, source_image, ref_audio_for_voice):
     global tts_model
     
@@ -28,11 +25,9 @@ def generate_video(text, source_image, ref_audio_for_voice):
         return None, "Error: You must upload an Avatar image."
     if not ref_audio_for_voice:
         return None, "Error: You must provide a reference audio for XTTS Voice Cloning. Upload a short 5-10 second clip of the voice you want!"
-
     try:
         if tts_model is None:
             tts_model = load_tts_model()
-
         # ---------------------------------------------------------
         # 2. Text-to-Speech (XTTS Generation)
         # ---------------------------------------------------------
@@ -46,7 +41,6 @@ def generate_video(text, source_image, ref_audio_for_voice):
             language="en"
         )
         print("TTS Generation complete!")
-
         # ---------------------------------------------------------
         # 3. Avatar Lip Sync Generation (SadTalker)
         # ---------------------------------------------------------
@@ -56,11 +50,11 @@ def generate_video(text, source_image, ref_audio_for_voice):
         sadtalker_path = os.path.abspath("SadTalker/inference.py")
         if not os.path.exists(sadtalker_path):
             return None, "SadTalker not found. Did you run setup.sh?"
-
         # We pass the generated audio and the user's avatar image to SadTalker
         # Using GFPGAN enhancer to make the face crystal clear
+        import sys
         sadtalker_cmd = [
-            "python", sadtalker_path,
+            sys.executable, sadtalker_path,
             "--driven_audio", out_audio_path,
             "--source_image", os.path.abspath(source_image),
             "--result_dir", result_dir,
@@ -84,12 +78,10 @@ def generate_video(text, source_image, ref_audio_for_voice):
         
         latest_video = max(videos, key=os.path.getctime)
         return latest_video, "Pipeline Execution Successful!"
-
     except subprocess.CalledProcessError as e:
         return None, f"Video Generation Error: {e}"
     except Exception as e:
         return None, f"Runtime Error: {str(e)}"
-
 # -------------------------------------------------------------
 # Gradio Web UI / Frontend Prototype
 # -------------------------------------------------------------
@@ -123,8 +115,8 @@ with gr.Blocks(title="VDAM AI Studio Core", theme=gr.themes.Soft()) as demo:
         inputs=[text_input, avatar_image, ref_audio],
         outputs=[output_video, status_text]
     )
-
 if __name__ == "__main__":
     # share=True tells Gradio to create an auto-expiring public web link
     print("Booting AI Studio Server...")
     demo.queue().launch(share=True)
+
