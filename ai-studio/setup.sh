@@ -1,6 +1,6 @@
 #!/bin/bash
 echo "Installing Core Dependencies for Python Backend..."
-pip install -r requirements.txt
+pip install -r ai-studio/requirements.txt
 
 echo "Checking for SadTalker module..."
 if [ ! -d "SadTalker" ]; then
